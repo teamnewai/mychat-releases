@@ -65,6 +65,44 @@ window.mychatBio = {
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+<script>
+// Contacts file picker for the web app (iPhone Safari cannot read contacts directly).
+// A real DOM button is used so the browser always accepts the tap as a user action.
+window.mychatPickVcf = function () {
+  return new Promise(function (resolve) {
+    var done = false;
+    var ov = document.createElement('div');
+    ov.setAttribute('dir', 'rtl');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;font-family:-apple-system,Arial,sans-serif';
+    var box = document.createElement('div');
+    box.style.cssText = 'background:#fff;color:#111;border-radius:16px;padding:20px;max-width:420px;width:100%;line-height:1.8;font-size:16px;text-align:right';
+    box.innerHTML = '<div style="font-size:18px;font-weight:700;margin-bottom:6px">استيراد جهات الاتصال</div>' +
+      '<div style="font-size:14px;color:#444">1) افتح تطبيق «جهات الاتصال» في الآيفون.<br>2) اضغط على جهة، ثم «مشاركة جهة الاتصال»، واحفظها في «الملفات».<br>3) ارجع هنا واضغط الزر الأخضر واختر الملف.<br>لا نحفظ أي رقم أو اسم، نقرأ الأرقام للمطابقة فقط.</div>';
+    var lab = document.createElement('label');
+    lab.style.cssText = 'display:block;margin-top:14px;background:#2e9e5b;color:#fff;text-align:center;padding:14px;border-radius:12px;font-weight:700;position:relative;overflow:hidden';
+    lab.appendChild(document.createTextNode('اختيار ملف جهات الاتصال'));
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:100px';
+    lab.appendChild(inp);
+    var cancel = document.createElement('button');
+    cancel.textContent = 'إلغاء';
+    cancel.style.cssText = 'display:block;width:100%;margin-top:10px;padding:12px;border:1px solid #bbb;background:#fff;color:#333;border-radius:12px;font-size:15px';
+    function finish(v) { if (done) return; done = true; try { document.body.removeChild(ov); } catch (e) {} resolve(v); }
+    cancel.onclick = function () { finish(null); };
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) { finish(null); return; }
+      var r = new FileReader();
+      r.onload = function () { finish(String(r.result || '')); };
+      r.onerror = function () { finish(null); };
+      r.readAsText(f);
+    };
+    box.appendChild(lab); box.appendChild(cancel); ov.appendChild(box);
+    document.body.appendChild(ov);
+  });
+};
+</script>
 </body>
 </html>
 
